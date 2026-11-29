@@ -18,16 +18,38 @@ Repository ini dibuat untuk memenuhi tugas Mata Kuliah **Teknologi Berkembang**.
 flutter pub get
 flutter run -d chrome
 ```
-Jika berhasil, muncul tulisan **"Terhubung ke Supabase"**.
+Aplikasi terbuka di layar Login. Daftar akun dulu lewat **Daftar**.
 
-### Tabel database
-| Tabel | Kolom utama |
+### Layar (Figma "FindKTM Final")
+| No | Layar | File |
+|---|---|---|
+| 1 | Login | `lib/features/auth/login_screen.dart` |
+| 2 | Register | `lib/features/auth/register_screen.dart` |
+| 3 | Beranda | `lib/features/beranda/beranda_screen.dart` |
+| 4 | Detail Laporan | `lib/features/detail_laporan/detail_laporan_screen.dart` |
+| 5, 5b | Form Laporan (Ditemukan / Hilang) | `lib/features/form_laporan/form_laporan_screen.dart` |
+| 6 | Laporan Saya | `lib/features/laporan_saya/laporan_saya_screen.dart` |
+| 7 | Panduan Urus KTM | `lib/features/panduan/panduan_screen.dart` |
+| 7b | Unggah Dokumen | `lib/features/panduan/unggah_dokumen_screen.dart` |
+| 8, 8b | Pembayaran QRIS + Memeriksa | `lib/features/pembayaran/pembayaran_screen.dart` |
+| 9 | Lini Masa Progres KTM | `lib/features/progres/lini_masa_screen.dart` |
+| 10 | Profil (+ Ubah Profil) | `lib/features/profil/` |
+| – | BottomNav | `lib/app/main_shell.dart` |
+
+Tampilan responsif: di HP memakai BottomNav, di layar lebar (≥ 840 px)
+berubah jadi NavigationRail dan isi halaman dibatasi lebarnya.
+
+### Tabel database (Supabase)
+| Tabel | Isi |
 |---|---|
-| `pengguna` | id_pengguna (uuid = akun auth), nama, nrp, id_departemen, email, no_whatsapp |
-| `departemen` | id_departemen, nama_departemen |
-| `laporan_ktm` | id_laporan, id_pengguna, jenis (`hilang`/`ditemukan`), status (`aktif`/`selesai`), nama_pemilik_ktm, nrp_pemilik_ktm, id_departemen_pemilik, tanggal, lokasi, lokasi_dititipkan, keterangan, foto |
-| `langkah_panduan` | nomor_langkah, deskripsi |
-| `progres_panduan` | id_progres, id_pengguna, nomor_langkah, sudah_selesai, tanggal_selesai |
+| `pengguna` | profil (id_pengguna = akun auth), nama, nrp, departemen, email, no_whatsapp |
+| `laporan_ktm` | laporan KTM hilang/ditemukan |
+| `progres_panduan` | centang 6 langkah panduan |
+| `dokumen_panduan` | file yang diunggah di langkah 3, 5, 6 (bucket `dokumen-panduan`) |
+| `pembayaran` | pembayaran QRIS simulasi Rp50.000 |
+| `status_pembuatan_ktm` | tahap lini masa, diisi petugas |
 
-Baris `pengguna` dibuat otomatis oleh trigger `on_auth_user_created`
-(`handle_new_user`) saat user mendaftar.
+Baris `pengguna` dibuat otomatis oleh trigger `saat_akun_dibuat` saat user mendaftar.
+Jalankan `supabase/migrations/20261128_laporan_kolom_tambahan.sql` sekali di SQL Editor
+untuk kolom departemen pemilik, lokasi dititipkan, jam perkiraan, dan login pakai NRP.
+
