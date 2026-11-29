@@ -5,7 +5,7 @@ import '../core/config/supabase_config.dart';
 import '../models/panduan.dart';
 import 'storage_service.dart';
 
-/// Checklist panduan, dokumen, pembayaran, dan lini masa pembuatan KTM.
+/// Checklist panduan, dokumen, pembayaran, dan lini masa pembuatan KTM
 class PanduanService {
   PanduanService._();
 
