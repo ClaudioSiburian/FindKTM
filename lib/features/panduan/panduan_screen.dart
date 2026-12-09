@@ -22,7 +22,24 @@ class PanduanScreen extends StatefulWidget {
 class _PanduanScreenState extends State<PanduanScreen> {
   int? _sedangDiproses;
 
-  StatusPanduan get s => widget.status;
+  /// Salinan lokal agar centang langsung terlihat tanpa menunggu muat ulang.
+  StatusPanduan? _lokal;
+
+  StatusPanduan get s => _lokal ?? widget.status;
+
+  @override
+  void didUpdateWidget(PanduanScreen old) {
+    super.didUpdateWidget(old);
+    // Data baru dari server datang → buang salinan lokal.
+    if (!identical(old.status, widget.status)) _lokal = null;
+  }
+
+  StatusPanduan _denganLangkah(int nomor, bool nilai) => StatusPanduan(
+        selesai: {...s.selesai.where((n) => n != nomor), if (nilai) nomor},
+        dokumen: s.dokumen,
+        pembayaran: s.pembayaran,
+        tahap: s.tahap,
+      );
 
   /// Langkah pertama yang belum selesai = langkah aktif.
   int get _aktif => LangkahPanduan.semua
@@ -38,11 +55,18 @@ class _PanduanScreenState extends State<PanduanScreen> {
       showSnack(context, 'Hapus centang langkah setelahnya terlebih dahulu.');
       return;
     }
-    setState(() => _sedangDiproses = l.nomor);
+    final sebelum = _lokal;
+    setState(() {
+      _sedangDiproses = l.nomor;
+      _lokal = _denganLangkah(l.nomor, nilai);
+    });
     try {
       await PanduanService.setLangkah(AuthService.uid, l.nomor, nilai);
     } catch (e) {
-      if (mounted) showSnack(context, 'Gagal menyimpan: $e', error: true);
+      if (mounted) {
+        setState(() => _lokal = sebelum);
+        showSnack(context, 'Gagal menyimpan: $e', error: true);
+      }
     } finally {
       if (mounted) setState(() => _sedangDiproses = null);
     }

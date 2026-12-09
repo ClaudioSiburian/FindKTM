@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -34,12 +36,22 @@ class _UnggahDokumenScreenState extends State<UnggahDokumenScreen> {
   }
 
   Future<void> _pilihFile() async {
-    final f = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
-    );
-    if (f == null) return;
-    final bytes = await f.readAsBytes();
+    final PlatformFile f;
+    final Uint8List bytes;
+    try {
+      final dipilih = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
+      );
+      if (dipilih == null) return; // dibatalkan
+      f = dipilih;
+      bytes = await f.readAsBytes();
+    } catch (e) {
+      // Sebelumnya error di sini tidak tertangkap sehingga tidak ada apa-apa
+      // yang terjadi. Contoh: plugin belum terdaftar (perlu full restart).
+      if (mounted) showSnack(context, 'Gagal membuka file: $e', error: true);
+      return;
+    }
     if (bytes.length > _maksKb * 1024) {
       if (mounted) showSnack(context, 'Ukuran file maksimal 5 MB.', error: true);
       return;
