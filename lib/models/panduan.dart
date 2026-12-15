@@ -47,8 +47,8 @@ class LangkahPanduan {
       judul: 'Unduh template surat Dirpendik',
       keterangan: 'Isi kedua template, lalu unggah di langkah 5 dan 6.',
       templateUnduhan: [
-        ('Unduh Formulir Permohonan', 'formulir_permohonan.pdf'),
-        ('Unduh Surat Pernyataan', 'surat_pernyataan.pdf'),
+        ('Unduh Formulir Permohonan', 'formulir_permohonan.docx'),
+        ('Unduh Surat Pernyataan', 'surat_pernyataan.docx'),
       ],
     ),
     LangkahPanduan(
