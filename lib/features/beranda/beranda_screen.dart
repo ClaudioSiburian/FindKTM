@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/state/pemuat_data.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../models/laporan.dart';
@@ -24,24 +25,17 @@ class BerandaScreen extends StatefulWidget {
 enum _Filter { semua, hilang, ditemukan }
 
 class _BerandaScreenState extends State<BerandaScreen> {
-  late Future<(Pengguna?, List<Laporan>)> _data;
   String _cari = '';
   _Filter _filter = _Filter.semua;
 
-  @override
-  void initState() {
-    super.initState();
-    _data = _muat();
-    LaporanService.revisi.addListener(_reload);
+  /// Buka form lapor, lalu muat ulang saat kembali. Pemuatan ulang lewat
+  /// `LaporanService.revisi` biasanya sudah jalan duluan; ini jaring pengaman
+  /// kalau penyimpanan terjadi di luar jalur itu.
+  Future<void> _bukaForm() async {
+    await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const FormLaporanScreen()));
+    LaporanService.picuMuatUlang();
   }
-
-  @override
-  void dispose() {
-    LaporanService.revisi.removeListener(_reload);
-    super.dispose();
-  }
-
-  void _reload() => setState(() => _data = _muat());
 
   Future<(Pengguna?, List<Laporan>)> _muat() async {
     final hasil = await Future.wait([
@@ -73,24 +67,21 @@ class _BerandaScreenState extends State<BerandaScreen> {
         backgroundColor: AppColors.biruIts,
         foregroundColor: Colors.white,
         shape: const CircleBorder(),
-        onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const FormLaporanScreen())),
+        onPressed: _bukaForm,
         child: const Icon(Icons.add, size: 28),
       ),
       body: SafeArea(
-        child: FutureBuilder(
-          future: _data,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              return ErrorRetry(error: snap.error!, onRetry: _reload);
+        child: PemuatData<(Pengguna?, List<Laporan>)>(
+          ambil: _muat,
+          dengarkan: [LaporanService.revisi, PenggunaService.revisi],
+          builder: (context, m) {
+            if (m.error != null && m.data == null) {
+              return ErrorRetry(error: m.error!, onRetry: m.muatUlang);
             }
-            final pengguna = snap.data?.$1;
-            final daftar = _saring(snap.data?.$2 ?? []);
+            final pengguna = m.data?.$1;
+            final daftar = _saring(m.data?.$2 ?? const []);
             return RefreshIndicator(
-              onRefresh: () async {
-                _reload();
-                await _data;
-              },
+              onRefresh: m.muatUlang,
               child: ListView(
                 children: [
                   ResponsiveBody(
@@ -130,7 +121,7 @@ class _BerandaScreenState extends State<BerandaScreen> {
                             style: TextStyle(
                                 fontSize: 16, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 12),
-                        if (snap.connectionState != ConnectionState.done)
+                        if (m.pertamaKali)
                           const Padding(
                             padding: EdgeInsets.all(32),
                             child: Center(child: CircularProgressIndicator()),

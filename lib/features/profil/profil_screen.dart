@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/state/pemuat_data.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -17,15 +18,13 @@ class ProfilScreen extends StatefulWidget {
 }
 
 class _ProfilScreenState extends State<ProfilScreen> {
-  late Future<Pengguna?> _data = PenggunaService.ambilProfil(AuthService.uid);
-
-  void _reload() => setState(
-      () => _data = PenggunaService.ambilProfil(AuthService.uid));
+  Future<Pengguna?> _muat() => PenggunaService.ambilProfil(AuthService.uid);
 
   Future<void> _ubah(Pengguna p) async {
-    final berubah = await Navigator.of(context).push<bool>(
+    await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => EditProfilScreen(pengguna: p)));
-    if (berubah == true) _reload();
+    // Jaring pengaman: muat ulang walau notifikasi dari service tidak sampai.
+    PenggunaService.picuMuatUlang();
   }
 
   Future<void> _logout() async {
@@ -53,19 +52,20 @@ class _ProfilScreenState extends State<ProfilScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: FutureBuilder<Pengguna?>(
-          future: _data,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              return ErrorRetry(error: snap.error!, onRetry: _reload);
+        child: PemuatData<Pengguna?>(
+          ambil: _muat,
+          dengarkan: [PenggunaService.revisi],
+          builder: (context, m) {
+            if (m.error != null && m.data == null) {
+              return ErrorRetry(error: m.error!, onRetry: m.muatUlang);
             }
-            if (snap.connectionState != ConnectionState.done) {
+            if (m.pertamaKali) {
               return const Center(child: CircularProgressIndicator());
             }
-            final p = snap.data;
+            final p = m.data;
             if (p == null) {
               return ErrorRetry(
-                  error: 'Profil tidak ditemukan.', onRetry: _reload);
+                  error: 'Profil tidak ditemukan.', onRetry: m.muatUlang);
             }
             return Column(
               children: [

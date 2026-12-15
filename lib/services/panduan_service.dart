@@ -14,6 +14,10 @@ class PanduanService {
   /// Naik setiap ada perubahan supaya layar Panduan memuat ulang.
   static final ValueNotifier<int> revisi = ValueNotifier(0);
 
+  /// Minta semua layar yang mendengarkan untuk mengambil data terbaru.
+  /// Dipakai juga saat kembali dari layar unggah, sebagai jaring pengaman.
+  static void picuMuatUlang() => revisi.value++;
+
   static Future<StatusPanduan> ambilStatus(String uid) async {
     final hasil = await Future.wait([
       _db

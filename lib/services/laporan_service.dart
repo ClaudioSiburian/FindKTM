@@ -14,6 +14,10 @@ class LaporanService {
   static final ValueNotifier<int> revisi = ValueNotifier(0);
   static void _beriTahu() => revisi.value++;
 
+  /// Minta semua layar yang mendengarkan untuk mengambil data terbaru.
+  /// Dipakai juga saat kembali dari layar form, sebagai jaring pengaman.
+  static void picuMuatUlang() => _beriTahu();
+
   /// Semua laporan aktif (Beranda), terbaru di atas.
   static Future<List<Laporan>> ambilLaporanAktif() async {
     final rows = await _db

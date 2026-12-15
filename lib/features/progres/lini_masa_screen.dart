@@ -11,7 +11,7 @@ class LiniMasaScreen extends StatelessWidget {
   const LiniMasaScreen({super.key, required this.status, this.onRefresh});
 
   final StatusPanduan status;
-  final VoidCallback? onRefresh;
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class LiniMasaScreen extends StatelessWidget {
     final tahapSekarang = status.tahap.keys.fold<int>(1, (a, b) => b > a ? b : a);
 
     return RefreshIndicator(
-      onRefresh: () async => onRefresh?.call(),
+      onRefresh: () async => await onRefresh?.call(),
       child: ListView(
         children: [
           ResponsiveBody(

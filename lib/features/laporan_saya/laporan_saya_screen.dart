@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/state/pemuat_data.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../models/laporan.dart';
@@ -19,23 +20,8 @@ class LaporanSayaScreen extends StatefulWidget {
 }
 
 class _LaporanSayaScreenState extends State<LaporanSayaScreen> {
-  late Future<List<Laporan>> _data;
-
-  @override
-  void initState() {
-    super.initState();
-    _data = LaporanService.ambilLaporanSaya(AuthService.uid);
-    LaporanService.revisi.addListener(_reload);
-  }
-
-  @override
-  void dispose() {
-    LaporanService.revisi.removeListener(_reload);
-    super.dispose();
-  }
-
-  void _reload() => setState(
-      () => _data = LaporanService.ambilLaporanSaya(AuthService.uid));
+  Future<List<Laporan>> _muat() =>
+      LaporanService.ambilLaporanSaya(AuthService.uid);
 
   Future<void> _jalankan(Future<void> Function() aksi, String berhasil) async {
     try {
@@ -69,25 +55,28 @@ class _LaporanSayaScreenState extends State<LaporanSayaScreen> {
     }
   }
 
-  void _tambah() => Navigator.of(context)
-      .push(MaterialPageRoute(builder: (_) => const FormLaporanScreen()));
+  /// Buka form (tambah / ubah), lalu muat ulang saat kembali. Jaring pengaman
+  /// kalau notifikasi `LaporanService.revisi` tidak sampai.
+  Future<void> _bukaForm([Laporan? laporan]) async {
+    await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => FormLaporanScreen(laporan: laporan)));
+    LaporanService.picuMuatUlang();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: FutureBuilder<List<Laporan>>(
-          future: _data,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              return ErrorRetry(error: snap.error!, onRetry: _reload);
+        child: PemuatData<List<Laporan>>(
+          ambil: _muat,
+          dengarkan: [LaporanService.revisi],
+          builder: (context, m) {
+            if (m.error != null && m.data == null) {
+              return ErrorRetry(error: m.error!, onRetry: m.muatUlang);
             }
-            final daftar = snap.data ?? [];
+            final daftar = m.data ?? const <Laporan>[];
             return RefreshIndicator(
-              onRefresh: () async {
-                _reload();
-                await _data;
-              },
+              onRefresh: m.muatUlang,
               child: ListView(
                 children: [
                   ResponsiveBody(
@@ -104,7 +93,7 @@ class _LaporanSayaScreenState extends State<LaporanSayaScreen> {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 16),
                             ),
-                            onPressed: _tambah,
+                            onPressed: _bukaForm,
                             icon: const Icon(Icons.add, size: 18),
                             label: const Text('Tambah'),
                           ),
@@ -115,7 +104,7 @@ class _LaporanSayaScreenState extends State<LaporanSayaScreen> {
                                 fontSize: 12.5,
                                 color: AppColors.teksSekunder)),
                         const SizedBox(height: 14),
-                        if (snap.connectionState != ConnectionState.done)
+                        if (m.pertamaKali)
                           const Padding(
                             padding: EdgeInsets.all(32),
                             child: Center(child: CircularProgressIndicator()),
@@ -141,10 +130,7 @@ class _LaporanSayaScreenState extends State<LaporanSayaScreen> {
                                             DetailLaporanScreen(laporan: l))),
                                 footer: _Aksi(
                                   laporan: l,
-                                  onUbah: () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                          builder: (_) =>
-                                              FormLaporanScreen(laporan: l))),
+                                  onUbah: () => _bukaForm(l),
                                   onSelesai: () => _selesai(l),
                                   onHapus: () => _hapus(l),
                                 ),

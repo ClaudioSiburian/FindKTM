@@ -72,10 +72,13 @@ class _PanduanScreenState extends State<PanduanScreen> {
     }
   }
 
-  void _bukaUnggah(LangkahPanduan l) => Navigator.of(context).push(
-      MaterialPageRoute(
-          builder: (_) =>
-              UnggahDokumenScreen(langkah: l, dokumen: s.dokumen[l.nomor])));
+  Future<void> _bukaUnggah(LangkahPanduan l) async {
+    await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) =>
+            UnggahDokumenScreen(langkah: l, dokumen: s.dokumen[l.nomor])));
+    // Jaring pengaman: ambil status terbaru begitu kembali dari layar unggah.
+    PanduanService.picuMuatUlang();
+  }
 
   Future<void> _unduh(String namaFile) async {
     try {

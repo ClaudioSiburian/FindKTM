@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/config/supabase_config.dart';
@@ -8,6 +9,12 @@ class PenggunaService {
   PenggunaService._();
 
   static SupabaseClient get _db => Supabase.instance.client;
+
+  /// Naik setiap profil berubah, supaya Beranda & Profil memuat ulang.
+  static final ValueNotifier<int> revisi = ValueNotifier(0);
+
+  /// Minta semua layar yang mendengarkan untuk mengambil data terbaru.
+  static void picuMuatUlang() => revisi.value++;
 
   static Future<Pengguna?> ambilProfil(String idPengguna) async {
     final row = await _db
@@ -24,6 +31,7 @@ class PenggunaService {
       'departemen': p.departemen,
       'no_whatsapp': p.noWhatsapp,
     }).eq('id_pengguna', p.idPengguna);
+    picuMuatUlang();
   }
 
   /// Memanggil fungsi `hapus_akun()` di database, lalu keluar.
