@@ -4,13 +4,13 @@ Repository ini dibuat untuk memenuhi tugas Mata Kuliah **Teknologi Berkembang**.
 
 ## Anggota Kelompok
 
-1. **Muhammad Aqzhara Fathyan Khairi** — 5026241053
-2. **Yustisio Priyatno** — 5026241104
-3. **Claudio Huge Siburian** — 5026241112
-4. **Rafi Bartie Putra Nayar** — 5026241178
-5. **Athallah Hilman Hilalazka** — 5026241145
-6. **Muhammad Ajie Aditya Pratama** — 5026241172
-7. **Faiz Abdulhaq** — 5026241030
+1. **Muhammad Aqzhara Fathyan Khairi** — 5026241053 - aqzharaFK
+2. **Yustisio Priyatno** — 5026241104 - skrewdiver
+3. **Claudio Huge Siburian** — 5026241112 - ClaudioSiburian
+4. **Rafi Bartie Putra Nayar** — 5026241178 - Ninjazzz7780
+5. **Athallah Hilman Hilalazka** — 5026241145 - hilalazka24
+6. **Muhammad Ajie Aditya Pratama** — 5026241172 - ajieadityaits
+7. **Faiz Abdulhaq** — 5026241030 - Faiz-A030
 
 ---
 ### Cara menjalankan
@@ -49,7 +49,4 @@ berubah jadi NavigationRail dan isi halaman dibatasi lebarnya.
 | `pembayaran` | pembayaran QRIS simulasi Rp50.000 |
 | `status_pembuatan_ktm` | tahap lini masa, diisi petugas |
 
-Baris `pengguna` dibuat otomatis oleh trigger `saat_akun_dibuat` saat user mendaftar.
-Jalankan `supabase/migrations/20261128_laporan_kolom_tambahan.sql` sekali di SQL Editor
-untuk kolom departemen pemilik, lokasi dititipkan, jam perkiraan, dan login pakai NRP.
 
